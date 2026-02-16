@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            width: 400px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 70%;
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            background: #eee;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .counts {
+            margin-top: 15px;
+        }
+
+        .counts p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Todo App</h2>
+
+    <input type="text" id="todoInput" placeholder="Enter todo">
+    <button onclick="addTodo()">Add</button>
+
+    <ul id="todoList"></ul>
+
+    <div class="counts">
+        <p>Total: <span id="total">0</span></p>
+        <p>Completed: <span id="completed">0</span></p>
+        <p>Pending: <span id="pending">0</span></p>
+    </div>
+
+</div>
+
+
+<script>
+
+    let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+    // Save to localStorage
+    function saveTodos() {
+        localStorage.setItem("todos", JSON.stringify(todos));
+    }
+
+    // Add Todo
+    function addTodo() {
+
+        let input = document.getElementById("todoInput");
+        let text = input.value.trim();
+
+        if (text === "") {
+            alert("Please enter a todo!");
+            return;
+        }
+
+        let todo = {
+            id: Date.now(),      // Unique ID
+            text: text,
+            completed: false
+        };
+
+        todos.push(todo);
+
+        input.value = "";
+
+        saveTodos();
+        renderTodos();
+    }
+
+
+    // Delete Todo
+    function deleteTodo(id) {
+
+        todos = todos.filter(todo => todo.id !== id);
+
+        saveTodos();
+        renderTodos();
+    }
+
+
+    // Mark Complete (Only ONE allowed)
+    function toggleComplete(id) {
+
+        todos = todos.map(todo => {
+
+            // Only one can be completed
+            if (todo.id === id) {
+                return {
+                    ...todo,
+                    completed: true
+                };
+            } else {
+                return {
+                    ...todo,
+                    completed: false
+                };
+            }
+
+        });
+
+        saveTodos();
+        renderTodos();
+    }
+
+
+    // Render Todos
+    function renderTodos() {
+
+        let list = document.getElementById("todoList");
+
+        list.innerHTML = "";
+
+        todos.forEach(todo => {
+
+            let li = document.createElement("li");
+
+            let span = document.createElement("span");
+            span.innerText = todo.text;
+
+            if (todo.completed) {
+                span.classList.add("completed");
+            }
+
+            span.onclick = () => toggleComplete(todo.id);
+
+            let delBtn = document.createElement("button");
+            delBtn.innerText = "Delete";
+            delBtn.onclick = () => deleteTodo(todo.id);
+
+            li.appendChild(span);
+            li.appendChild(delBtn);
+
+            list.appendChild(li);
+
+        });
+
+        updateCounts();
+    }
+
+
+    // Update Counts
+    function updateCounts() {
+
+        let total = todos.length;
+
+        let completed = todos.filter(todo => todo.completed).length;
+
+        let pending = total - completed;
+
+        document.getElementById("total").innerText = total;
+        document.getElementById("completed").innerText = completed;
+        document.getElementById("pending").innerText = pending;
+    }
+
+
+    // Load on Start
+    renderTodos();
+
+</script>
+
+</body>
+</html>
